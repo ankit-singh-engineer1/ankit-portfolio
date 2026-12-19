@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="snow">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ankit Singh | Browser extensions and apps</title>
+  <meta name="description" content="Browser extensions and apps by Ankit Singh, live on the Chrome Web Store and Microsoft Edge Add-ons: Theme Studio for GitHub, Theme Studio for Claude and Task Board.">
+  <meta name="author" content="Ankit Singh">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f7fb">
+
+  <!-- Social preview (LinkedIn, Slack, X). These crawlers want absolute URLs.
+       Once you know your Pages address, change og:image and add og:url, e.g.
+       https://YOUR-NAME.github.io/assets/img/og.png -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ankit Singh | Browser extensions and apps">
+  <meta property="og:description" content="Software I’ve shipped, live on the Chrome Web Store and Microsoft Edge Add-ons.">
+  <meta property="og:image" content="assets/img/og.png">
+  <meta property="og:image:alt" content="Software I’ve shipped. Browser extensions and apps by Ankit Singh.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Pick the saved or system theme before first paint, so there is no flash. -->
+  <script>
+    (function () {
+      var root = document.documentElement, saved = null;
+      root.classList.add("js");
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      if (!/^[a-z-]{2,24}$/.test(saved || "")) {
+        saved = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "snow";
+      }
+      root.setAttribute("data-theme", saved);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to projects</a>
+
+  <header class="top wrap">
+    <a class="brand" href="#top" aria-label="Ankit Singh, back to top">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle class="a" cx="12" cy="12" r="10"/>
+        <path class="i" d="M12 2a10 10 0 0 0 0 20z"/>
+      </svg>
+      <span>Ankit Singh</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#notes">Notes</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero__head">
+        <h1 id="hero-title">Software I’ve shipped.</h1>
+        <p class="hero__intro">Browser extensions and apps, each one live on a public store listing you can open and install today.</p>
+      </div>
+
+      <div class="themes">
+        <div class="wall" id="wall" role="radiogroup" aria-label="Page theme"></div>
+        <div class="themes__note">
+          <p class="lead">Pick a theme and this page follows, the way my extensions restyle GitHub and Claude.</p>
+          <p>Now showing <strong id="theme-name">Snow</strong>.<span class="keys"> <kbd>Alt+Shift+.</kbd> and <kbd>Alt+Shift+,</kbd> change theme.</span></p>
+        </div>
+        <p class="sr-only" id="theme-live" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="section wrap" id="work" aria-labelledby="work-title">
+      <div class="section__head">
+        <h2 id="work-title">Shipped work</h2>
+        <p class="section__meta" id="work-meta"></p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by type" hidden></div>
+      <div class="projects" id="projects">
+        <noscript>
+          <ul class="nojs">
+            <li><a href="https://chromewebstore.google.com/detail/theme-studio-for-github/mjkhmimoondlkfceimdknhnoebfhdbhg">Theme Studio for GitHub on the Chrome Web Store</a></li>
+            <li><a href="https://microsoftedge.microsoft.com/addons/detail/theme-studio-for-github/mampjgnhhgmaejbgjjdmlepkdgcofhgj">Theme Studio for GitHub on Microsoft Edge Add-ons</a></li>
+            <li><a href="https://chromewebstore.google.com/detail/theme-studio-for-claude/icaimdgiihpbfmnldddcofdecmchdcho">Theme Studio for Claude on the Chrome Web Store</a></li>
+            <li><a href="https://microsoftedge.microsoft.com/addons/detail/theme-studio-for-claude/mmbbcmhcbkkoepaihecikckoicoklfge">Theme Studio for Claude on Microsoft Edge Add-ons</a></li>
+            <li><a href="https://chromewebstore.google.com/detail/task-board-%E2%80%94-scheduled-re/ldokmoinkgkicenaionnohghcgnmpkkn">Task Board — Scheduled Reminders on the Chrome Web Store</a></li>
+          </ul>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="section wrap" id="notes" aria-labelledby="notes-title">
+      <div class="split">
+        <div class="split__title">
+          <h2 id="notes-title">Engineering notes</h2>
+          <p class="section__meta">A few choices behind the Theme Studio extensions.</p>
+        </div>
+        <ul class="notes">
+          <li class="note">
+            <h3>205 KiB, sounds included</h3>
+            <p>Theme Studio for GitHub ships four sound packs without a single audio file. Every sound is synthesized live in the browser.</p>
+          </li>
+          <li class="note">
+            <h3>Nothing leaves the browser</h3>
+            <p>Both Theme Studio extensions run locally. There is no sign-up and no analytics, and they load no code, fonts or artwork from the internet.</p>
+          </li>
+          <li class="note">
+            <h3>Motion is optional</h3>
+            <p>Theme Studio for GitHub respects your system’s reduce-motion setting, and in both extensions every effect and sound has its own switch.</p>
+          </li>
+          <li class="note">
+            <h3>Keyboard first, fully reversible</h3>
+            <p>Alt+Shift+. and Alt+Shift+, step through themes, and Alt+Shift+T turns the theme on or off. Turning the GitHub extension off restores GitHub exactly as it was.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section wrap" id="about" aria-labelledby="about-title">
+      <div class="about">
+        <div class="about__text">
+          <h2 id="about-title">About</h2>
+          <p>I’m Ankit Singh, a software engineer. I work across the stack, front end first: Angular, TypeScript and SCSS, with FastAPI and MySQL behind them.</p>
+          <p>I treat side projects like production software. They ship with a privacy policy, carry version numbers and keep getting updates after launch.</p>
+        </div>
+        <div>
+          <ul class="elsewhere" aria-label="Elsewhere online">
+            <li><a href="https://www.linkedin.com/in/ankitsingh1010/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">LinkedIn</a></li>
+            <li><a href="https://github.com/ASNR1010" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <div id="legal"></div>
+    <p>Chrome Web Store is a trademark of Google LLC. Microsoft Edge is a trademark of Microsoft Corporation. Store names are used only to say where each project is available.</p>
+    <div class="foot__row">
+      <p>&copy; <span id="year">2026</span> Ankit Singh. No cookies and no tracking. Your theme choice is saved in your browser only.</p>
+      <p>Hosted on GitHub Pages.</p>
+    </div>
+  </footer>
+
+  <script src="projects.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

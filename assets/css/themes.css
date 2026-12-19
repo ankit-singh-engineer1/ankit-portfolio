@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Themes
+
+   Every theme is one block of seven tokens. To add a theme:
+     1. Copy a block below, then change the id and the colors.
+     2. Add { id, name, mode } to THEMES in assets/js/app.js.
+
+   Keep text readable: ink and muted need 4.5:1 against bg and surface, and
+   on-accent needs 4.5:1 against accent.
+   ========================================================================== */
+
+/* ---- Default: Snow --------------------------------------------------------
+   Keep this block first. :root and [data-theme] carry the same weight, so the
+   later rule wins, and every other theme has to come after the default.
+   It is also what visitors see when JavaScript is off. */
+
+:root,
+[data-theme="snow"] {
+  color-scheme: light;
+  --bg: #f5f7fb; --surface: #ffffff; --line: #dce1eb;
+  --ink: #111827; --muted: #4f5b73;
+  --accent: #2b4bd8; --on-accent: #ffffff;
+}
+
+/* ---- Dark ---------------------------------------------------------------- */
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #0f1424; --surface: #171e33; --line: #2a3452;
+  --ink: #e8ecf8; --muted: #9da9c8;
+  --accent: #8fabff; --on-accent: #0a0f1f;
+}
+
+[data-theme="deep-space"] {
+  color-scheme: dark;
+  --bg: #0b0a1e; --surface: #14122e; --line: #2b2759;
+  --ink: #eeebff; --muted: #a7a3d6;
+  --accent: #5fe0f5; --on-accent: #03141a;
+}
+
+[data-theme="aurora"] {
+  color-scheme: dark;
+  --bg: #08171b; --surface: #0e2227; --line: #1d3d44;
+  --ink: #e6f7f4; --muted: #93bdb8;
+  --accent: #4de6b6; --on-accent: #03120d;
+}
+
+[data-theme="synthwave"] {
+  color-scheme: dark;
+  --bg: #1a0b30; --surface: #251445; --line: #3d2569;
+  --ink: #f7ebff; --muted: #bda4e2;
+  --accent: #ff63cf; --on-accent: #1c0632;
+}
+
+[data-theme="sunset-drive"] {
+  color-scheme: dark;
+  --bg: #1f1222; --surface: #2b1a2e; --line: #472a45;
+  --ink: #ffeee2; --muted: #d4ada8;
+  --accent: #ff9f5c; --on-accent: #2b0f00;
+}
+
+[data-theme="cyberpunk"] {
+  color-scheme: dark;
+  --bg: #100e1b; --surface: #1a1729; --line: #2f2a4a;
+  --ink: #f6f4ff; --muted: #aea8c9;
+  --accent: #f9e900; --on-accent: #1b1700;
+}
+
+[data-theme="neo-noir"] {
+  color-scheme: dark;
+  --bg: #151416; --surface: #201f22; --line: #38363b;
+  --ink: #f1efec; --muted: #a9a59f;
+  --accent: #ff5c61; --on-accent: #1d0708;
+}
+
+[data-theme="matrix"] {
+  color-scheme: dark;
+  --bg: #030d07; --surface: #08170e; --line: #14381f;
+  --ink: #d2ffdc; --muted: #76c98c;
+  --accent: #34ff7a; --on-accent: #02260d;
+}
+
+/* ---- Light --------------------------------------------------------------- */
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #eff0f0; --surface: #ffffff; --line: #d9dada;
+  --ink: #0f0f0f; --muted: #55595c;
+  --accent: #cf2e0e; --on-accent: #ffffff;
+}
+
+[data-theme="mint-breeze"] {
+  color-scheme: light;
+  --bg: #eaf6f1; --surface: #fafffc; --line: #c8e3d8;
+  --ink: #0c2a21; --muted: #3c6657;
+  --accent: #087a59; --on-accent: #ffffff;
+}
+
+[data-theme="sakura"] {
+  color-scheme: light;
+  --bg: #fdf0f3; --surface: #ffffff; --line: #f0d3db;
+  --ink: #2b1420; --muted: #774758;
+  --accent: #c2185b; --on-accent: #ffffff;
+}
+
+[data-theme="lavender-mist"] {
+  color-scheme: light;
+  --bg: #f1effb; --surface: #ffffff; --line: #d8d2f1;
+  --ink: #1c1640; --muted: #565082;
+  --accent: #5636d0; --on-accent: #ffffff;
+}
+
+[data-theme="citrus"] {
+  color-scheme: light;
+  --bg: #f7f9e7; --surface: #ffffff; --line: #dfe6b4;
+  --ink: #1b2103; --muted: #505b1c;
+  --accent: #b04600; --on-accent: #ffffff;
+}
+
+[data-theme="glacier"] {
+  color-scheme: light;
+  --bg: #e8f3f8; --surface: #fafdff; --line: #c6deea;
+  --ink: #0a2130; --muted: #3a6078;
+  --accent: #00708e; --on-accent: #ffffff;
+}
+
+[data-theme="graphite"] {
+  color-scheme: light;
+  --bg: #f1f2f4; --surface: #ffffff; --line: #d8dadf;
+  --ink: #121316; --muted: #555a66;
+  --accent: #2e3340; --on-accent: #ffffff;
+}
