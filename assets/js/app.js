@@ -346,7 +346,8 @@
     );
     const parts = [plural(PROJECTS.length, "project", "projects")];
     if (listings) parts.push(plural(listings, "store listing", "store listings"));
-    $("#work-meta").textContent = parts.join(", ");
+    const meta = $("#work-meta");
+    if (meta) meta.textContent = parts.join(", ");
   }
 
   function renderLegal() {
