@@ -1,13 +1,23 @@
 /* ==========================================================================
    app.js
-   Renders the project list from projects.js and runs the theme wall.
+   Shared by every page: helpers, the theme picker, the footer text, and the
+   code that turns site.js into pay options. Each page then loads its own
+   script (home.js, project.js or support.js).
    Plain JavaScript, no dependencies, no build step.
    ========================================================================== */
 (() => {
   "use strict";
 
   const root = document.documentElement;
-  const PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
+  const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const str = (value, max = 240) =>
+    typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
+
+  const SITE = isObject(window.SITE) ? window.SITE : {};
+  const PROJECTS = (Array.isArray(window.PROJECTS) ? window.PROJECTS : []).filter(isObject);
+  const BASE = document.body.getAttribute("data-root") || "";
+  const PAGE = document.body.getAttribute("data-page") || "home";
+  const OWNER = str(SITE.name, 80) || "Ankit Singh";
   const $ = (selector, scope = document) => scope.querySelector(selector);
 
   /* ------------------------------------------------------------------ data */
@@ -34,15 +44,46 @@
   const DEFAULT_THEME = { dark: "midnight", light: "snow" };
   const STORAGE_KEY = "theme";
 
-  /* Where a project can be installed. Add a line to support another store. */
+  /* Where a project can be installed. Add a line to support another store.
+     tm is the trademark line the footer prints for stores that are in use. */
   const STORES = {
-    chrome: { lead: "Install from", name: "Chrome Web Store", inline: "the Chrome Web Store" },
-    edge: { lead: "Get it from", name: "Microsoft Edge Add-ons", inline: "Microsoft Edge Add-ons" },
-    firefox: { lead: "Get it from", name: "Firefox Add-ons", inline: "Firefox Add-ons" },
-    play: { lead: "Get it on", name: "Google Play", inline: "Google Play" },
-    appstore: { lead: "Download on the", name: "App Store", inline: "the App Store" },
+    chrome: {
+      lead: "Install from",
+      name: "Chrome Web Store",
+      inline: "the Chrome Web Store",
+      tm: "Chrome Web Store is a trademark of Google LLC.",
+    },
+    edge: {
+      lead: "Get it from",
+      name: "Microsoft Edge Add-ons",
+      inline: "Microsoft Edge Add-ons",
+      tm: "Microsoft Edge is a trademark of Microsoft Corporation.",
+    },
+    firefox: {
+      lead: "Get it from",
+      name: "Firefox Add-ons",
+      inline: "Firefox Add-ons",
+      tm: "Firefox is a trademark of the Mozilla Foundation in the U.S. and other countries.",
+    },
+    play: {
+      lead: "Get it on",
+      name: "Google Play",
+      inline: "Google Play",
+      tm: "Google Play is a trademark of Google LLC.",
+    },
+    appstore: {
+      lead: "Download on the",
+      name: "App Store",
+      inline: "the App Store",
+      tm: "App Store is a service mark of Apple Inc.",
+    },
     web: { lead: "Launch", name: "Web app", inline: "the web" },
-    github: { lead: "View on", name: "GitHub", inline: "GitHub" },
+    github: {
+      lead: "View on",
+      name: "GitHub",
+      inline: "GitHub",
+      tm: "GitHub is a trademark of GitHub, Inc.",
+    },
   };
 
   const KINDS = {
@@ -89,20 +130,41 @@
     return el;
   }
 
-  function glyph(name) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("class", "glyph");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    svg.innerHTML = GLYPHS[name] || GLYPHS.app;
-    return svg;
+  function svg(tag, props, ...children) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(props || {})) {
+      if (value != null && value !== false) el.setAttribute(key, value);
+    }
+    for (const child of children.flat(Infinity)) if (child) el.append(child);
+    return el;
   }
 
+  function glyph(name) {
+    const el = svg("svg", {
+      viewBox: "0 0 24 24",
+      class: "glyph",
+      "aria-hidden": "true",
+      focusable: "false",
+    });
+    el.innerHTML = GLYPHS[name] || GLYPHS.app;
+    return el;
+  }
+
+  /* Links to stores and docs may be http or https, and may be relative. */
   function safeUrl(value) {
     try {
       const url = new URL(value, location.href);
       return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /* Anything people pay through must be a complete https:// address. */
+  function absoluteHttps(value) {
+    if (typeof value !== "string" || !/^https:\/\//i.test(value.trim())) return null;
+    try {
+      return new URL(value.trim()).href;
     } catch (_) {
       return null;
     }
@@ -136,7 +198,42 @@
     return { one: label, many: label, schema: undefined };
   }
 
+  function money(amount, currency) {
+    const code = str(currency, 8).toUpperCase() || "INR";
+    try {
+      return new Intl.NumberFormat(code === "INR" ? "en-IN" : "en-US", {
+        style: "currency",
+        currency: code,
+        maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+      }).format(amount);
+    } catch (_) {
+      return `${code} ${amount}`;
+    }
+  }
+
+  function addJsonLd(data) {
+    const script = h("script", { type: "application/ld+json" });
+    script.textContent = JSON.stringify(data);
+    document.head.append(script);
+    return script;
+  }
+
   /* -------------------------------------------------------------- projects */
+
+  const projectId = (project) => slug(project.id || project.name);
+  const projectHref = (project) => `${BASE}projects/#${projectId(project)}`;
+
+  /* The [label, value] pairs of a project's facts, with anything malformed dropped. */
+  function factsOf(project) {
+    return (Array.isArray(project.facts) ? project.facts : [])
+      .filter((pair) => Array.isArray(pair) && pair.length > 1 && str(pair[0], 40) && str(String(pair[1]), 200))
+      .map((pair) => [str(pair[0], 40), str(String(pair[1]), 200)]);
+  }
+
+  function privacyUrl(project) {
+    const link = (project.links || []).find((l) => l && /privacy/i.test(str(l.label)) && safeUrl(l.url));
+    return link ? safeUrl(link.url) : null;
+  }
 
   function storeBadge(project, entry, primary) {
     const url = safeUrl(entry.url);
@@ -157,6 +254,19 @@
       " ",
       h("strong", { text: name })
     );
+  }
+
+  function externalLink(project, link) {
+    const url = safeUrl(link && link.url);
+    if (!url || !link.label) return null;
+    return h("a", {
+      class: "textlink",
+      href: url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "aria-label": `${project.name}: ${link.label} (opens in a new tab)`,
+      text: link.label,
+    });
   }
 
   function whereLine(project) {
@@ -184,198 +294,168 @@
     ];
   }
 
-  function projectTile(project) {
-    if (!project.icon) return h("div", { class: "tile" }, glyph(project.glyph));
-    const img = h("img", {
-      src: project.icon,
-      alt: "",
-      width: 72,
-      height: 72,
-      decoding: "async",
-    });
-    const tile = h("div", { class: "tile tile--img" }, img);
+  function projectTile(project, large) {
+    const size = large ? 88 : 72;
+    const cls = "tile" + (large ? " tile--lg" : "");
+    if (!project.icon) return h("div", { class: cls }, glyph(project.glyph));
+    const img = h("img", { src: project.icon, alt: "", width: size, height: size, decoding: "async" });
+    const tile = h("div", { class: cls + " tile--img" }, img);
     img.addEventListener("error", () => {
-      tile.className = "tile";
+      tile.className = cls;
       tile.replaceChildren(glyph(project.glyph));
     });
     return tile;
   }
 
-  function projectRow(project) {
-    const id = slug(project.id || project.name);
-    const kind = kindInfo(project.kind);
+  /* ------------------------------------------------------------ pay options */
 
-    const badges = (project.stores || [])
-      .map((entry, i) => storeBadge(project, entry, i === 0))
-      .filter(Boolean);
-    const links = (project.links || [])
-      .map((link) => {
-        const url = safeUrl(link.url);
-        if (!url || !link.label) return null;
-        return h("a", {
-          class: "textlink",
-          href: url,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          "aria-label": `${project.name}: ${link.label} (opens in a new tab)`,
-          text: link.label,
-        });
+  /* site.js is read once and checked. Anything that is not safe or complete is
+     skipped with a note in the browser console, never drawn half-working. */
+
+  const UPI_RE = /^[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9]{1,31}$/;
+
+  function readMethod(raw, index) {
+    const skip = (why) => {
+      console.warn(`site.js: support.methods[${index}] was skipped. ${why}`);
+      return null;
+    };
+    if (!isObject(raw)) return skip("Each method must be an object in { } braces.");
+
+    const type = raw.type || (raw.vpa ? "upi" : raw.value ? "copy" : "link");
+    const common = {
+      type,
+      region: str(raw.region, 40),
+      currency: str(raw.currency, 8).toUpperCase(),
+      note: str(raw.note, 200),
+    };
+
+    if (type === "link") {
+      const label = str(raw.label, 60);
+      const url = absoluteHttps(raw.url);
+      if (!label) return skip("A link needs a label.");
+      if (!url) return skip("A link needs a url that starts with https://");
+      return { ...common, label, url, lead: str(raw.lead, 24) || "Support with" };
+    }
+
+    if (type === "upi") {
+      const vpa = str(raw.vpa, 80);
+      if (!UPI_RE.test(vpa)) return skip('A UPI method needs a vpa such as "yourname@bank".');
+      const amounts = [
+        ...new Set(
+          (Array.isArray(raw.amounts) ? raw.amounts : [])
+            .map(Number)
+            .filter((n) => Number.isInteger(n) && n > 0 && n <= 100000)
+        ),
+      ].slice(0, 6);
+      return {
+        ...common,
+        label: str(raw.label, 60) || "UPI",
+        vpa,
+        payee: str(raw.payee, 60) || OWNER,
+        amounts,
+        region: common.region || "India",
+        currency: common.currency || "INR",
+        note: common.note || "Scan the code with any UPI app, or open your UPI app on this phone.",
+        lead: str(raw.lead, 24) || "Pay with",
+      };
+    }
+
+    if (type === "copy") {
+      const label = str(raw.label, 60);
+      const value = str(raw.value, 200);
+      if (!label || !value) return skip("A copy method needs a label and a value.");
+      return { ...common, label, value };
+    }
+
+    return skip(`The type "${type}" is not known. Use link, upi or copy.`);
+  }
+
+  let supportCache = null;
+
+  function support() {
+    if (supportCache) return supportCache;
+    const raw = isObject(SITE.support) ? SITE.support : {};
+    const used = new Set();
+    const methods = (Array.isArray(raw.methods) ? raw.methods : [])
+      .map((item, index) => {
+        const method = readMethod(item, index);
+        if (!method) return null;
+        let id = slug(isObject(item) ? item.id || method.label : method.label) || `option-${index + 1}`;
+        while (used.has(id)) id += "-2";
+        used.add(id);
+        return { ...method, id };
       })
       .filter(Boolean);
+    supportCache = {
+      methods,
+      headline: str(raw.headline, 80) || "Support the work",
+      intro: str(raw.intro, 400),
+      note: str(raw.note, 300),
+    };
+    return supportCache;
+  }
 
-    const facts = (project.facts || []).slice();
-    if (!facts.some(([label]) => String(label).toLowerCase() === "type")) {
-      facts.unshift(["Type", kind.one]);
-    }
+  /* upi://pay deep link, as defined by NPCI. Amounts are whole rupees. */
+  function upiUri(method, amount) {
+    const enc = (value) => encodeURIComponent(value).replace(/%40/g, "@");
+    const parts = [`pa=${enc(method.vpa)}`, `pn=${enc(method.payee)}`];
+    if (amount) parts.push(`am=${Number(amount).toFixed(2)}`);
+    parts.push("cu=INR", "tn=Support");
+    return `upi://pay?${parts.join("&")}`;
+  }
 
-    const where = whereLine(project);
-    const main = h(
-      "div",
-      { class: "project__main" },
-      h(
-        "div",
-        { class: "project__id" },
-        projectTile(project),
-        h(
-          "div",
-          null,
-          h(
-            "h3",
-            { class: "project__name", id: `${id}-title` },
-            h("a", { href: `#${id}`, text: project.name })
-          ),
-          where && h("p", { class: "project__where" }, where)
-        )
-      ),
-      project.summary && h("p", { class: "project__summary", text: project.summary }),
-      (project.points || []).length > 0 &&
-        h(
-          "ul",
-          { class: "project__points" },
-          project.points.map((point) => h("li", { text: point }))
-        ),
-      (badges.length || links.length) > 0 && h("div", { class: "actions" }, badges, links)
-    );
+  /* The call to action shown on the home page and on every project page. */
+  function supportBand() {
+    const cfg = support();
+    if (!cfg.methods.length) return null;
 
-    const factList = h(
-      "dl",
-      { class: "project__facts" },
-      facts.map(([label, value]) => [
-        h("dt", { text: label }),
-        h("dd", { text: formatFact(value) }),
-      ])
-    );
-
-    const shots = (project.screenshots || [])
-      .map((shot) => (typeof shot === "string" ? { src: shot } : shot))
-      .filter((shot) => shot && shot.src);
-    const strip = shots.length
-      ? h(
-          "div",
+    const buttons = cfg.methods.slice(0, 2).map((method, i) => {
+      const primary = i === 0;
+      const cls = "badge" + (primary ? " badge--primary" : "");
+      if (method.type === "link") {
+        return h(
+          "a",
           {
-            class: "project__shots",
-            role: "group",
-            tabindex: "0",
-            "aria-label": `${project.name} screenshots`,
+            class: cls,
+            href: method.url,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            "aria-label": `${method.lead} ${method.label} (opens in a new tab)`,
           },
-          shots.map((shot) => {
-            const img = h("img", {
-              src: shot.src,
-              alt: shot.alt || `${project.name} screenshot`,
-              loading: "lazy",
-              decoding: "async",
-            });
-            img.addEventListener("error", () => img.remove());
-            return img;
-          })
-        )
-      : null;
+          h("small", { text: method.lead }),
+          " ",
+          h("strong", { text: method.label })
+        );
+      }
+      return h(
+        "a",
+        { class: cls, href: `${BASE}support/#${method.id}` },
+        h("small", { text: method.type === "upi" ? method.lead : "Support with" }),
+        " ",
+        h("strong", { text: method.label })
+      );
+    });
 
     return h(
-      "article",
-      { class: "project", id, "aria-labelledby": `${id}-title` },
-      main,
-      factList,
-      strip
+      "section",
+      { class: "section wrap support-section", id: "support", "aria-labelledby": "support-title", "data-needs": "support" },
+      h(
+        "div",
+        { class: "band" },
+        h(
+          "div",
+          { class: "band__text" },
+          h("h2", { id: "support-title", text: cfg.headline }),
+          cfg.intro && h("p", { class: "band__lead", text: cfg.intro })
+        ),
+        h(
+          "div",
+          { class: "actions" },
+          buttons,
+          h("a", { class: "textlink", href: `${BASE}support/`, text: "All ways to support" })
+        )
+      )
     );
-  }
-
-  let activeKind = "all";
-
-  function renderList() {
-    const list = $("#projects");
-    const items = PROJECTS.filter((p) => activeKind === "all" || p.kind === activeKind);
-    list.replaceChildren(...items.map(projectRow));
-    document.querySelectorAll(".chipbtn").forEach((button) => {
-      button.setAttribute("aria-pressed", button.dataset.kind === activeKind ? "true" : "false");
-    });
-  }
-
-  function renderFilters() {
-    const box = $("#filters");
-    const kinds = [...new Set(PROJECTS.map((p) => p.kind).filter(Boolean))];
-    if (kinds.length < 2) {
-      box.hidden = true;
-      return;
-    }
-    const make = (kind, label) => {
-      const button = h("button", {
-        type: "button",
-        class: "chipbtn",
-        "data-kind": kind,
-        "aria-pressed": "false",
-        text: label,
-      });
-      button.addEventListener("click", () => {
-        activeKind = kind;
-        renderList();
-      });
-      return button;
-    };
-    box.replaceChildren(
-      make("all", "All"),
-      ...kinds.map((kind) => make(kind, kindInfo(kind).many))
-    );
-    box.hidden = false;
-  }
-
-  function renderMeta() {
-    const listings = PROJECTS.reduce(
-      (total, p) => total + (p.stores || []).filter((s) => safeUrl(s.url)).length,
-      0
-    );
-    const parts = [plural(PROJECTS.length, "project", "projects")];
-    if (listings) parts.push(plural(listings, "store listing", "store listings"));
-    const meta = $("#work-meta");
-    if (meta) meta.textContent = parts.join(", ");
-  }
-
-  function renderLegal() {
-    const box = $("#legal");
-    if (!box) return;
-    const seen = new Set();
-    for (const project of PROJECTS) {
-      if (!project.legal || seen.has(project.legal)) continue;
-      seen.add(project.legal);
-      box.append(h("p", { text: project.legal }));
-    }
-  }
-
-  function addStructuredData() {
-    const author = (($('meta[name="author"]') || {}).content || "").trim();
-    const person = author ? { "@type": "Person", name: author } : undefined;
-    const apps = PROJECTS.filter((p) => (p.stores || []).some((s) => safeUrl(s.url))).map((p) => ({
-      "@type": "SoftwareApplication",
-      name: p.name,
-      description: p.summary,
-      applicationCategory: kindInfo(p.kind).schema,
-      url: safeUrl(p.stores.find((s) => safeUrl(s.url)).url),
-      author: person,
-    }));
-    const data = { "@context": "https://schema.org", "@graph": [person, ...apps].filter(Boolean) };
-    const script = h("script", { type: "application/ld+json" });
-    script.textContent = JSON.stringify(data);
-    document.head.append(script);
   }
 
   /* ---------------------------------------------------------------- themes */
@@ -397,6 +477,15 @@
     }
   }
 
+  function liveRegion() {
+    let live = $("#theme-live");
+    if (!live) {
+      live = h("p", { class: "sr-only", id: "theme-live", "aria-live": "polite" });
+      document.body.append(live);
+    }
+    return live;
+  }
+
   function sync() {
     const id = currentId();
     const theme = byId.get(id);
@@ -405,8 +494,7 @@
       button.setAttribute("aria-checked", on ? "true" : "false");
       button.tabIndex = on ? 0 : -1;
     });
-    const label = $("#theme-name");
-    if (label && theme) label.textContent = theme.name;
+    if (theme) document.querySelectorAll("#theme-name, .js-theme-name").forEach((el) => (el.textContent = theme.name));
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
   }
@@ -419,8 +507,7 @@
       root.setAttribute("data-theme", id);
       remember(id);
       sync();
-      const live = $("#theme-live");
-      if (live) live.textContent = `${theme.name} theme applied`;
+      liveRegion().textContent = `${theme.name} theme applied`;
     };
 
     if (!document.startViewTransition || reduceMotion.matches) {
@@ -453,39 +540,38 @@
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   }
 
-  function buildWall() {
-    const wall = $("#wall");
-    if (!wall) return;
+  /* One radio group of themes. "wall" draws mini pages, "dots" draws small chips. */
+  function buildPicker(container, variant) {
+    if (!container) return;
 
-    wall.replaceChildren(
+    container.replaceChildren(
       ...THEMES.map((theme) => {
+        const face =
+          variant === "wall"
+            ? h(
+                "span",
+                { class: "swatch", "data-theme": theme.id },
+                h("span", { class: "swatch__bar" }, h("i"), h("i"), h("i")),
+                h(
+                  "span",
+                  { class: "swatch__body" },
+                  h("span", { class: "swatch__lines" }, h("span", { class: "swatch__name", text: theme.name }), h("b")),
+                  h("span", { class: "swatch__pill" })
+                )
+              )
+            : h("span", { class: "dot", "data-theme": theme.id });
         const button = h(
           "button",
           {
             type: "button",
-            class: "pick",
+            class: `pick pick--${variant}`,
             role: "radio",
             "data-id": theme.id,
             "aria-checked": "false",
             "aria-label": `${theme.name}, ${theme.mode} theme`,
             tabindex: "-1",
           },
-          h(
-            "span",
-            { class: "swatch", "data-theme": theme.id },
-            h("span", { class: "swatch__bar" }, h("i"), h("i"), h("i")),
-            h(
-              "span",
-              { class: "swatch__body" },
-              h(
-                "span",
-                { class: "swatch__lines" },
-                h("span", { class: "swatch__name", text: theme.name }),
-                h("b")
-              ),
-              h("span", { class: "swatch__pill" })
-            )
-          )
+          face
         );
         button.addEventListener("click", () => setTheme(theme.id, centerOf(button)));
         return button;
@@ -493,7 +579,7 @@
     );
 
     /* Radio-group keyboard behavior: arrows move and select, Home and End jump. */
-    wall.addEventListener("keydown", (event) => {
+    container.addEventListener("keydown", (event) => {
       const moves = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
       const from = THEMES.findIndex((t) => t.id === (document.activeElement.dataset || {}).id);
       if (from < 0) return;
@@ -503,7 +589,7 @@
       else if (event.key === "End") to = THEMES.length - 1;
       else return;
       event.preventDefault();
-      const target = wall.querySelector(`[data-id="${THEMES[to].id}"]`);
+      const target = container.querySelector(`[data-id="${THEMES[to].id}"]`);
       setTheme(THEMES[to].id, centerOf(target));
       target.tabIndex = 0;
       target.focus();
@@ -514,7 +600,8 @@
     if (!currentId()) {
       root.setAttribute("data-theme", prefersDark.matches ? DEFAULT_THEME.dark : DEFAULT_THEME.light);
     }
-    buildWall();
+    buildPicker($("#wall"), "wall");
+    buildPicker($("#dots"), "dots");
     sync();
 
     /* The same shortcuts the Theme Studio extensions use. */
@@ -526,21 +613,81 @@
     });
   }
 
+  /* ---------------------------------------------------------------- footer */
+
+  /* Fills the parts of the footer that come from data: the year, the fine print
+     from projects.js and the store trademarks. The footer's own markup is in
+     each page. */
+  function renderFooter() {
+    const year = $("#year");
+    if (year) year.textContent = String(new Date().getFullYear());
+
+    const box = $("#legal");
+    if (!box) return;
+
+    const seen = new Set();
+    const notes = PROJECTS.map((p) => str(p.legal, 600)).filter((text) => text && !seen.has(text) && seen.add(text));
+
+    const marks = [
+      ...new Set(
+        PROJECTS.flatMap((p) => (p.stores || []).filter((s) => safeUrl(s.url)).map((s) => (STORES[s.store] || {}).tm))
+      ),
+    ].filter(Boolean);
+    if (marks.length) notes.push(`${marks.join(" ")} Store names are used only to say where each project is available.`);
+
+    box.replaceChildren(...notes.map((text) => h("p", { text })));
+  }
+
   /* ------------------------------------------------------------------ boot */
 
+  window.Portfolio = {
+    PAGE,
+    BASE,
+    OWNER,
+    SITE,
+    PROJECTS,
+    STORES,
+    KINDS,
+    $,
+    h,
+    svg,
+    glyph,
+    str,
+    slug,
+    plural,
+    money,
+    isObject,
+    safeUrl,
+    absoluteHttps,
+    formatFact,
+    kindInfo,
+    addJsonLd,
+    projectId,
+    projectHref,
+    factsOf,
+    privacyUrl,
+    storeBadge,
+    externalLink,
+    whereLine,
+    projectTile,
+    support,
+    upiUri,
+    supportBand,
+    liveRegion,
+  };
+
+  /* Two projects with the same id would share one page. Say so in the console. */
+  const seenIds = new Set();
+  PROJECTS.forEach((project) => {
+    const id = projectId(project);
+    if (!id) console.warn(`projects.js: "${project.name}" has no usable id or name.`);
+    else if (seenIds.has(id)) console.warn(`projects.js: the id "${id}" is used twice. Give each project its own id.`);
+    seenIds.add(id);
+  });
+
+  root.classList.toggle("has-support", support().methods.length > 0);
+  renderFooter();
   startThemes();
-  renderMeta();
-  renderFilters();
-  renderList();
-  renderLegal();
-  addStructuredData();
-
-  const year = $("#year");
-  if (year) year.textContent = String(new Date().getFullYear());
-
-  /* Rows are drawn after load, so jump to a deep link such as #my-app ourselves. */
-  if (location.hash.length > 1) {
-    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target) target.scrollIntoView();
-  }
+  liveRegion();
+  sync();
 })();

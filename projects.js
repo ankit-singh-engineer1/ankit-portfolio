@@ -10,7 +10,9 @@
    2. Fill in the fields, then commit and push. GitHub Pages updates itself.
 
    FIELDS
-     id        Short url-safe name. Used for the deep link (#your-id).
+     id        Short url-safe name, lowercase with dashes. It becomes the address
+               of the project's own page (projects/#your-id) and the deep link
+               on the home page (#your-id). Give each project a different id.
      name      Shown as the project title.
      kind      extension | android | ios | web | desktop | cli
                When you have more than one kind, a filter appears on its own.
@@ -34,6 +36,25 @@
                Each entry is a path such as "assets/img/shots/my-app-1.png", or
                { src: "...", alt: "What the screenshot shows" } for better alt text.
      legal     Optional fine print. It is collected into the page footer.
+
+   OPTIONAL, FOR THE PROJECT'S OWN PAGE (all of these can be left out)
+     plans     Prices for a paid version. Each plan is
+                 { name, price, currency?, period?, summary?, features?,
+                   checkout?, cta?, badge?, highlight? }
+               price is a number, and 0 means free. currency defaults to "INR".
+               period is month | year | once | lifetime, and defaults to once.
+               checkout is the https:// link to your payment page (a Razorpay
+               Payment Page, a Stripe Payment Link, Gumroad, Lemon Squeezy...).
+               A paid plan with no checkout shows "Coming soon". highlight: true
+               draws the plan with an accent border, and badge adds a label such
+               as "Most popular".
+               The site only links to that page. It cannot unlock anything inside
+               your app: the app, or your payment provider, has to do that.
+     access    What the app can see and why, shown as "What it can access".
+               Each entry is { what, why }, or a plain sentence.
+     faq       Questions and answers, each { q, a }.
+     support   Set to false to hide the "Support the work" block on this
+               project's page. The pay options themselves live in site.js.
    ========================================================================== */
 
 window.PROJECTS = [
@@ -177,6 +198,24 @@ window.PROJECTS = [
     ],
     // screenshots: [
     //   { src: "assets/img/shots/my-new-app-1.png", alt: "The home screen" },
+    // ],
+
+    // Optional: show prices on the project's page.
+    // plans: [
+    //   { name: "Free", price: 0, features: ["The basics"] },
+    //   { name: "Pro", price: 199, currency: "INR", period: "year",
+    //     summary: "Everything, for one year.",
+    //     features: ["Everything in Free", "The extra feature"],
+    //     checkout: "https://example.com/YOUR-PAYMENT-PAGE",
+    //     highlight: true, badge: "Most popular" },
+    // ],
+
+    // Optional: what the app can access, and common questions.
+    // access: [
+    //   { what: "example.com", why: "To change how that site looks." },
+    // ],
+    // faq: [
+    //   { q: "Does it collect my data?", a: "No. Everything stays in your browser." },
     // ],
   },
   ------------------------------------------------------------------------ */

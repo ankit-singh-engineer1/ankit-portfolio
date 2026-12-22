@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="en" data-theme="snow">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,18 +10,38 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ankit Singh | Software Engineer">
 <meta property="og:description" content="Product-minded software engineer building thoughtful user experiences, reliable systems, and browser tools.">
-<meta property="og:image" content="assets/img/og.png">
+<meta property="og:image" content="https://ankit-singh-engineer1.github.io/ankit-portfolio/assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ankit-singh-engineer1.github.io/ankit-portfolio/assets/img/og.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="site.js"></script>
+<!-- Pick the saved or system theme before first paint, so there is no flash.
+     Also reveals the Support links when site.js has pay options. -->
+<script>
+  (function () {
+    var root = document.documentElement, saved = null;
+    root.classList.add("js");
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    if (!/^[a-z-]{2,24}$/.test(saved || "")) {
+      saved = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "snow";
+    }
+    root.setAttribute("data-theme", saved);
+    var s = window.SITE && window.SITE.support;
+    if (s && Array.isArray(s.methods) && s.methods.length) root.classList.add("has-support");
+  })();
+</script>
 <link rel="stylesheet" href="assets/css/themes.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
 </head>
-<body>
+<body data-page="home" data-root="">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top wrap">
-  <a class="brand" href="#top" aria-label="Ankit Singh home"><span class="brand-mark">AS<span>.</span></span><span>Ankit Singh <small>Software Engineer</small></span></a>
-  <nav class="nav" aria-label="Main navigation"><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#about">About</a></nav>
+  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">AS<span>.</span></span><span>Ankit Singh <small>Software Engineer</small></span></a>
+  <nav class="nav" aria-label="Main navigation"><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#about">About</a><a href="support/" data-needs="support">Support</a></nav>
   <a class="nav-cta" href="mailto:ankit.singh.engineer1@gmail.com">Let’s connect <span>↗</span></a>
 </header>
 <main id="main">
@@ -53,12 +73,20 @@
 <section class="section wrap" id="experience">
   <div class="section-heading"><div><p class="kicker">PROFESSIONAL EXPERIENCE</p><h2>Shipping for real users.</h2></div><p>Working on customer-facing financial products where usability, accessibility, and reliability matter.</p></div>
   <article class="experience-card"><div class="experience-mark">BF</div><div class="experience-main"><div class="experience-title"><div><h3>Associate Software Engineer</h3><p>Bread Financial <span>·</span> Bengaluru, India</p></div><span class="experience-date">Jul 2025 — Present</span></div><ul><li>Develop and maintain customer-facing account experiences using Angular, TypeScript, and SCSS.</li><li>Build reusable UI components and integrate REST APIs across product workflows.</li><li>Contribute accessibility and screen-reader support, analytics instrumentation, and automated UI testing.</li><li>Work through code reviews, QA/UAT, and release pipelines in a cross-functional Agile environment.</li></ul><div class="tag-list"><span>Angular</span><span>TypeScript</span><span>SCSS</span><span>REST APIs</span><span>Accessibility</span><span>Automated testing</span></div></div></article>
-  <article class="experience-card"><div class="experience-mark academic">IIT</div><div class="experience-main"><div class="experience-title"><div><h3>Teaching Assistant · Systems & Algorithms</h3><p>IIT (BHU), Varanasi</p></div><span class="experience-date">Jul 2024 — Jun 2025</span></div><ul><li>Supported lab sessions and student learning across systems and data-structures coursework.</li><li>Helped 240+ students strengthen practical programming and problem-solving fundamentals.</li></ul></div></article>
+  <article class="experience-card"><div class="experience-mark academic">IIT</div><div class="experience-main"><div class="experience-title"><div><h3>Teaching Assistant · Systems &amp; Algorithms</h3><p>IIT (BHU), Varanasi</p></div><span class="experience-date">Jul 2024 — Jun 2025</span></div><ul><li>Supported lab sessions and student learning across systems and data-structures coursework.</li><li>Helped 240+ students strengthen practical programming and problem-solving fundamentals.</li></ul></div></article>
 </section>
 <section class="section wrap" id="work">
   <div class="section-heading"><div><p class="kicker">SELECTED WORK</p><h2>Products I’ve put into the world.</h2></div><p>From browser experiences used every day to engineering projects exploring concurrency and network performance.</p></div>
   <div class="work-intro"><span id="work-meta" class="work-count"><strong>03</strong> shipped browser extensions</span><span>Independent product design · Development · Release</span></div>
-  <div class="filters" id="filters" role="group" aria-label="Filter projects" hidden></div><div class="projects" id="projects"><noscript><a href="https://chromewebstore.google.com/detail/theme-studio-for-github/mjkhmimoondlkfceimdknhnoebfhdbhg">Theme Studio for GitHub</a></noscript></div>
+  <div class="filters" id="filters" role="group" aria-label="Filter projects" hidden></div><div class="projects" id="projects"><noscript>
+    <ul class="nojs">
+      <li><a href="https://chromewebstore.google.com/detail/theme-studio-for-github/mjkhmimoondlkfceimdknhnoebfhdbhg">Theme Studio for GitHub on the Chrome Web Store</a></li>
+      <li><a href="https://microsoftedge.microsoft.com/addons/detail/theme-studio-for-github/mampjgnhhgmaejbgjjdmlepkdgcofhgj">Theme Studio for GitHub on Microsoft Edge Add-ons</a></li>
+      <li><a href="https://chromewebstore.google.com/detail/theme-studio-for-claude/icaimdgiihpbfmnldddcofdecmchdcho">Theme Studio for Claude on the Chrome Web Store</a></li>
+      <li><a href="https://microsoftedge.microsoft.com/addons/detail/theme-studio-for-claude/mmbbcmhcbkkoepaihecikckoicoklfge">Theme Studio for Claude on Microsoft Edge Add-ons</a></li>
+      <li><a href="https://chromewebstore.google.com/detail/task-board-%E2%80%94-scheduled-re/ldokmoinkgkicenaionnohghcgnmpkkn">Task Board — Scheduled Reminders on the Chrome Web Store</a></li>
+    </ul>
+  </noscript></div>
 </section>
 <section class="section wrap" id="engineering">
   <div class="section-heading"><div><p class="kicker">ENGINEERING PROJECTS</p><h2>Curiosity, built into code.</h2></div><p>Projects that explore practical full-stack development, concurrency, and network orchestration.</p></div>
@@ -77,5 +105,5 @@
 <section class="contact wrap" id="contact"><div><p class="kicker">LET’S BUILD SOMETHING GREAT</p><h2>Good products start<br>with good conversations.</h2><p>Interested in engineering, product development, or a challenging opportunity? I’d be glad to connect.</p></div><div class="contact-links"><a class="contact-primary" href="mailto:ankit.singh.engineer1@gmail.com">Email me <span>↗</span></a><a href="https://www.linkedin.com/in/ankitsingh1010/" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a><a href="https://github.com/ankit-singh-engineer1" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a></div></section>
 </main>
 <footer class="foot wrap"><div id="legal" class="legal"></div><div class="foot-row"><p>© <span id="year">2026</span> Ankit Singh. Built with care and curiosity.</p><p><a href="https://github.com/ankit-singh-engineer1/ankit-portfolio">Portfolio source ↗</a> <span>·</span> Bengaluru, India</p></div></footer>
-<script src="projects.js"></script><script src="assets/js/app.js"></script>
+<script src="projects.js"></script><script src="assets/js/app.js"></script><script src="assets/js/home.js"></script>
 </body></html>

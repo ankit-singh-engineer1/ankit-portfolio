@@ -1,0 +1,867 @@
+/* ==========================================================================
+   pages.css
+   Styles for the project pages, the Support page and the "Support the work"
+   card. It loads after site.css and only uses that file's tokens (colors,
+   --radius, --shadow, --font), so every theme works without extra rules.
+   It also holds a few small fixes for the home page.
+   ========================================================================== */
+
+/* ---- Small fixes for site.css --------------------------------------------- */
+
+/* The hidden attribute must win over display:flex and the like. */
+[hidden] {
+  display: none !important;
+}
+
+/* A hyphenated word such as "Add-ons" stays on one line. */
+.keep {
+  white-space: nowrap;
+}
+
+/* A project icon from projects.js fills its tile. */
+.tile--img {
+  background: none;
+  overflow: hidden;
+}
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* These greens did not reach 4.5:1 on every theme. Mixing them with the
+   theme's own ink keeps the tint and passes everywhere. */
+.project__where,
+.panel-live {
+  color: color-mix(in srgb, #2f7d5b 55%, var(--ink));
+}
+.badge--primary small {
+  color: var(--on-accent);
+}
+
+/* The dimmed text in the contact block was 3.2:1 to 4.4:1 on several themes.
+   Plain on-accent is the pairing every theme guarantees at 4.5:1 or better. */
+.contact .kicker,
+.contact p:not(.kicker) {
+  color: var(--on-accent);
+}
+
+/* The list of store links shown when JavaScript is off. */
+.nojs {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+}
+
+/* Footer fine print: a little room between the notes and the credits line. */
+.legal {
+  max-width: 880px;
+  margin-bottom: 16px;
+}
+.legal p + p {
+  margin-top: 6px;
+}
+
+/* Long words and addresses wrap instead of pushing the page sideways. */
+.project,
+.band,
+.pagehead,
+.split,
+.plan,
+.method,
+.more,
+.faq,
+.access,
+.foot {
+  overflow-wrap: anywhere;
+}
+
+main:focus,
+h1:focus {
+  outline: none;
+}
+
+/* The Support links stay hidden until site.js lists a pay option. */
+html:not(.has-support) [data-needs="support"] {
+  display: none;
+}
+
+.nav a[aria-current="page"] {
+  color: var(--ink);
+}
+
+@media (max-width: 460px) {
+  .nav {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
+
+/* ---- Page head (project pages and the Support page) ------------------------ */
+
+.pagehead {
+  padding-top: 56px;
+  padding-bottom: 8px;
+}
+
+.crumb {
+  margin: 0 0 30px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.crumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.crumb a:hover {
+  color: var(--accent);
+}
+
+.pagehead__id {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 26px;
+}
+.pagehead__id > div:last-child {
+  min-width: 0;
+}
+.tile--lg {
+  width: 88px;
+  height: 88px;
+  flex-basis: 88px;
+  border-radius: 24px;
+}
+.tile--lg .glyph {
+  width: 44px;
+  height: 44px;
+}
+.pagehead h1 {
+  font-size: clamp(2.3rem, 5.4vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.07em;
+  font-weight: 800;
+  margin: 0;
+}
+.pagehead .project__where {
+  font-size: 0.82rem;
+  margin-top: 9px;
+}
+.pagehead__lead {
+  font-size: 1.18rem;
+  line-height: 1.65;
+  max-width: 680px;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+.pagehead .actions {
+  margin-top: 26px;
+  align-items: center;
+}
+.pagehead .textlink {
+  font-size: 0.86rem;
+}
+
+/* The Support page and "not found" have no tile, so the heading sits alone. */
+.pagehead > h1 {
+  margin-bottom: 18px;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 22px 28px;
+  margin: 38px 0 0;
+  padding: 24px 26px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.specs dt {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 650;
+}
+.specs dd {
+  margin: 3px 0 0;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+/* The headings are tracked tightly, so give the words a little air. */
+.pagehead h1,
+.split__title h2,
+.section__head h2,
+.band h2 {
+  word-spacing: 0.06em;
+}
+
+/* ---- Sections -------------------------------------------------------------- */
+
+[data-page="project"] .section,
+[data-page="support"] .section {
+  padding: 50px 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 70px;
+  border-top: 1px solid var(--line);
+  padding-top: 40px;
+}
+.split__title h2,
+.section__head h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+.section__meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 12px 0 0;
+}
+.section__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 26px;
+}
+.section__head .section__meta {
+  margin: 0;
+  max-width: 420px;
+}
+
+.features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.features li {
+  position: relative;
+  padding: 18px 22px 18px 54px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+.features li::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 1.55rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.gallery .project__shots img {
+  max-height: 340px;
+}
+
+/* ---- Plans ----------------------------------------------------------------- */
+
+.plans {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 27px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.plan--featured {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.plan__badge {
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.plan__name {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: -0.03em;
+}
+.plan__price {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.plan__price strong {
+  display: block;
+  color: var(--ink);
+  font-size: 2.3rem;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+.plan__summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.plan__features {
+  list-style: none;
+  margin: 4px 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.plan__features li {
+  position: relative;
+  padding-left: 24px;
+}
+.plan__features li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.42em;
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+}
+.plan .button {
+  margin-top: auto;
+  justify-content: center;
+}
+.plan__soon {
+  margin: auto 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---- Access and questions ---------------------------------------------------- */
+
+.access,
+.faq {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.access li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 6px 24px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.access li:last-child,
+.faq details:last-child {
+  border-bottom: 0;
+}
+.access li > :only-child {
+  grid-column: 1 / -1;
+}
+.access strong {
+  font-size: 0.9rem;
+}
+.access span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 58px 18px 24px;
+  font-weight: 750;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "";
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s;
+}
+.faq details[open] summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+.faq summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 6px;
+}
+.faq p {
+  margin: 0;
+  padding: 0 24px 20px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* ---- "Support the work" card -------------------------------------------------- */
+
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  padding: clamp(26px, 4vw, 42px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  box-shadow: var(--shadow);
+}
+.band h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+  margin: 0 0 10px;
+}
+.band__lead {
+  max-width: 520px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.band .actions {
+  margin-top: 0;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+/* On the home page the card sits close under the list of projects. */
+.support-section {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+#work:has(+ .support-section) {
+  padding-bottom: 34px;
+}
+[data-page="project"] .support-section {
+  padding: 20px 0;
+}
+
+/* ---- More work ------------------------------------------------------------------ */
+
+.more {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.more a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.more a:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  transform: translateY(-2px);
+}
+.more__text {
+  display: grid;
+  min-width: 0;
+}
+.more__name {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.more__where {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.more__arrow {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+/* ---- Support page --------------------------------------------------------------- */
+
+.methods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.method {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 28px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.method:target {
+  border-color: var(--accent);
+}
+.method__name {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+}
+.tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.tag {
+  font-size: 0.72rem;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 650;
+}
+.method__body {
+  min-width: 0;
+}
+.method__note {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.method .actions {
+  margin-top: 0;
+}
+
+.value {
+  display: block;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.copy .value {
+  flex: 1 1 220px;
+}
+
+button.button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 750;
+  color: var(--ink);
+  cursor: pointer;
+}
+button.button-primary {
+  color: var(--on-accent);
+}
+
+.upi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+/* The QR code stays black on white in every theme, so scanners can read it. */
+.upi__qr {
+  width: 200px;
+  height: 200px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.upi__qr .qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.upi__missing {
+  margin: 0;
+  padding: 16px;
+  color: #444;
+  font-size: 0.8rem;
+}
+.upi__side {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.upi__amounts {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.upi__amounts legend,
+.upi__id > span {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.upi__id {
+  display: grid;
+}
+.upi__id > span {
+  margin-bottom: 6px;
+}
+.upi .actions {
+  margin-top: 0;
+}
+.upi__open {
+  display: none;
+}
+@media (pointer: coarse) {
+  .upi__open {
+    display: inline-flex;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip span {
+  display: inline-block;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.chip input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.fine {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.methods-wrap {
+  padding-top: 26px;
+  padding-bottom: 64px;
+}
+.methods + .fine {
+  margin: 22px 0 0;
+}
+.empty {
+  padding: 28px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.empty p {
+  margin: 0 0 8px;
+}
+.empty p:last-child {
+  margin: 0;
+}
+
+/* ---- Footer theme dots (inner pages) ---------------------------------------------- */
+
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.palette p {
+  margin: 0;
+  font-size: 0.78rem;
+}
+.palette strong {
+  color: var(--ink);
+}
+.palette__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+html:not(.js) .palette {
+  display: none;
+}
+.pick--dots {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  padding: 0;
+  line-height: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pick--dots .dot {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--bg) 50%, var(--accent) 50%);
+}
+.pick--dots[aria-checked="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.pick--dots:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---- Narrow screens ------------------------------------------------------------------ */
+
+@media (max-width: 950px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .section__head {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .band {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .band .actions {
+    justify-content: flex-start;
+  }
+  .method {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  .pagehead {
+    padding-top: 36px;
+  }
+  .pagehead__id {
+    gap: 16px;
+  }
+  .tile--lg {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+    border-radius: 18px;
+  }
+  .tile--lg .glyph {
+    width: 34px;
+    height: 34px;
+  }
+  .pagehead__lead {
+    font-size: 1.03rem;
+  }
+  .specs {
+    padding: 20px;
+    gap: 18px 20px;
+  }
+  [data-page="project"] .section,
+  [data-page="support"] .section {
+    padding: 36px 0;
+  }
+  .access li {
+    grid-template-columns: 1fr;
+    padding: 16px 20px;
+  }
+  .method {
+    padding: 22px 20px;
+  }
+  .upi {
+    grid-template-columns: 1fr;
+  }
+  .upi__qr {
+    width: min(220px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .band {
+    padding: 24px 20px;
+  }
+  .features li {
+    padding: 16px 18px 16px 48px;
+  }
+  .features li::before {
+    left: 18px;
+  }
+  .gallery .project__shots img {
+    max-height: 240px;
+  }
+}
