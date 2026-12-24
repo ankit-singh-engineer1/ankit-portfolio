@@ -21,13 +21,17 @@
   <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <script src="../site.js"></script>
-  <!-- Pick the saved or system theme before first paint, so there is no flash.
-       Also reveals the Support links when site.js has pay options. -->
+  <!-- Pick the theme before first paint, so there is no flash. A link such as
+       ?theme=sakura wins over the saved choice; otherwise the saved theme, then
+       the system preference. Also reveals the home-page Support card when
+       site.js has pay options. -->
   <script>
     (function () {
-      var root = document.documentElement, saved = null;
+      var root = document.documentElement, saved = null, asked = null;
       root.classList.add("js");
       try { saved = localStorage.getItem("theme"); } catch (e) {}
+      try { asked = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+      if (/^[a-z-]{2,24}$/.test(asked || "")) saved = asked;
       if (!/^[a-z-]{2,24}$/.test(saved || "")) {
         saved = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "snow";
       }
@@ -51,7 +55,8 @@
       <a href="../#work">Projects</a>
       <a href="../#skills">Skills</a>
       <a href="../#about">About</a>
-      <a href="./" data-needs="support" aria-current="page">Support</a>
+      <a href="../themes/">Themes</a>
+      <a href="./" aria-current="page">Support</a>
     </nav>
     <a class="nav-cta" href="mailto:ankit.singh.engineer1@gmail.com">Let’s connect <span aria-hidden="true">↗</span></a>
   </header>
@@ -60,7 +65,7 @@
     <div id="view">
       <noscript>
         <div class="wrap">
-          <p class="fine">This page needs JavaScript to show the support options. <a href="../">Go back to the home page</a>.</p>
+          <p class="fine">This page needs JavaScript to show the ways to help. <a href="../">Go back to the home page</a>.</p>
         </div>
       </noscript>
     </div>
@@ -72,7 +77,7 @@
       <div class="palette__dots" id="dots" role="radiogroup" aria-label="Page theme"></div>
     </div>
     <div id="legal" class="legal"></div>
-    <div class="foot-row"><p>© <span id="year">2026</span> Ankit Singh. Built with care and curiosity.</p><p><a href="https://github.com/ankit-singh-engineer1/ankit-portfolio">Portfolio source ↗</a> <span>·</span> Bengaluru, India</p></div>
+    <div class="foot-row"><p>© <span id="year">2026</span> Ankit Singh. Built with care and curiosity.</p><p id="foot-links"><a href="https://github.com/ankit-singh-engineer1/ankit-portfolio">Portfolio source ↗</a> <span>·</span> Bengaluru, India</p></div>
   </footer>
 
   <script src="../projects.js"></script>

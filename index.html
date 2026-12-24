@@ -18,13 +18,17 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="site.js"></script>
-<!-- Pick the saved or system theme before first paint, so there is no flash.
-     Also reveals the Support links when site.js has pay options. -->
+<!-- Pick the theme before first paint, so there is no flash. A link such as
+     ?theme=sakura wins over the saved choice; otherwise the saved theme, then
+     the system preference. Also reveals the home-page Support card when
+     site.js has pay options. -->
 <script>
   (function () {
-    var root = document.documentElement, saved = null;
+    var root = document.documentElement, saved = null, asked = null;
     root.classList.add("js");
     try { saved = localStorage.getItem("theme"); } catch (e) {}
+    try { asked = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+    if (/^[a-z-]{2,24}$/.test(asked || "")) saved = asked;
     if (!/^[a-z-]{2,24}$/.test(saved || "")) {
       saved = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "snow";
     }
@@ -41,7 +45,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top wrap">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">AS<span>.</span></span><span>Ankit Singh <small>Software Engineer</small></span></a>
-  <nav class="nav" aria-label="Main navigation"><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#about">About</a><a href="support/" data-needs="support">Support</a></nav>
+  <nav class="nav" aria-label="Main navigation"><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#about">About</a><a href="themes/">Themes</a><a href="support/">Support</a></nav>
   <a class="nav-cta" href="mailto:ankit.singh.engineer1@gmail.com">Let’s connect <span>↗</span></a>
 </header>
 <main id="main">
@@ -68,7 +72,7 @@
 <section class="theme-lab wrap" id="theme-lab">
   <div class="theme-lab-head"><div><p class="kicker">A PORTFOLIO THAT'S ALSO A PRODUCT</p><h2>Try the theme experience.</h2><p>One click transforms the whole site. This interactive 16-theme wall is inspired by the customization products I build.</p></div><div class="theme-status"><i></i><span>Active theme: <strong id="theme-name">Snow</strong></span><span class="theme-keys"><kbd>Alt+Shift+.</kbd> <kbd>Alt+Shift+,</kbd></span></div></div>
   <div class="themes"><div class="wall" id="wall" role="radiogroup" aria-label="Choose a full-page theme"></div><p class="sr-only" id="theme-live" aria-live="polite"></p></div>
-  <div class="theme-lab-foot"><span>16 palettes · light and dark modes</span><span>Select a swatch to change the entire portfolio</span></div>
+  <div class="theme-lab-foot"><span>16 palettes · light and dark modes · <a class="textlink" href="themes/">Browse them all</a></span><span>Select a swatch to change the entire portfolio</span></div>
 </section>
 <section class="section wrap" id="experience">
   <div class="section-heading"><div><p class="kicker">PROFESSIONAL EXPERIENCE</p><h2>Shipping for real users.</h2></div><p>Working on customer-facing financial products where usability, accessibility, and reliability matter.</p></div>
@@ -104,6 +108,6 @@
 </section>
 <section class="contact wrap" id="contact"><div><p class="kicker">LET’S BUILD SOMETHING GREAT</p><h2>Good products start<br>with good conversations.</h2><p>Interested in engineering, product development, or a challenging opportunity? I’d be glad to connect.</p></div><div class="contact-links"><a class="contact-primary" href="mailto:ankit.singh.engineer1@gmail.com">Email me <span>↗</span></a><a href="https://www.linkedin.com/in/ankitsingh1010/" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a><a href="https://github.com/ankit-singh-engineer1" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a></div></section>
 </main>
-<footer class="foot wrap"><div id="legal" class="legal"></div><div class="foot-row"><p>© <span id="year">2026</span> Ankit Singh. Built with care and curiosity.</p><p><a href="https://github.com/ankit-singh-engineer1/ankit-portfolio">Portfolio source ↗</a> <span>·</span> Bengaluru, India</p></div></footer>
+<footer class="foot wrap"><div id="legal" class="legal"></div><div class="foot-row"><p>© <span id="year">2026</span> Ankit Singh. Built with care and curiosity.</p><p id="foot-links"><a href="https://github.com/ankit-singh-engineer1/ankit-portfolio">Portfolio source ↗</a> <span>·</span> Bengaluru, India</p></div></footer>
 <script src="projects.js"></script><script src="assets/js/app.js"></script><script src="assets/js/home.js"></script>
 </body></html>

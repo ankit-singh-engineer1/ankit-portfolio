@@ -84,7 +84,8 @@ h1:focus {
   outline: none;
 }
 
-/* The Support links stay hidden until site.js lists a pay option. */
+/* The home-page Support card and the "Support this project" link stay hidden
+   until site.js lists a pay option. The Support link in the menu is always shown. */
 html:not(.has-support) [data-needs="support"] {
   display: none;
 }
@@ -863,5 +864,422 @@ html:not(.js) .palette {
   }
   .gallery .project__shots img {
     max-height: 240px;
+  }
+}
+
+/* ---- Header with six links ---------------------------------------------------- */
+
+.nav-cta {
+  white-space: nowrap;
+}
+.brand > span:last-child {
+  white-space: nowrap;
+}
+/* His layout moves the menu to its own row at 700px. With six links the single
+   row runs out of room a little sooner, so do the same from 860px down. */
+@media (min-width: 701px) and (max-width: 860px) {
+  .top {
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    gap: 28px;
+  }
+}
+
+/* ---- Themes page -------------------------------------------------------------- */
+
+.themes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 26px;
+}
+.themes-bar .theme-status {
+  justify-content: flex-start;
+}
+
+.tgroup {
+  padding-top: 38px;
+  padding-bottom: 14px;
+}
+.tgroup .section__head {
+  margin-bottom: 20px;
+}
+.tgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 18px;
+}
+
+/* Each card is one radio button that holds a small preview of its theme. The
+   card carries data-theme, so everything inside it is drawn in that theme's
+   own colors whichever theme the page is wearing. */
+.pick--card {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  cursor: pointer;
+  border-radius: 21px;
+}
+.pick--card:focus-visible,
+.pick--card[aria-checked="true"] {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.tcard {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  text-align: left;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.pick--card:hover .tcard {
+  transform: translateY(-4px);
+}
+.tcard__shot {
+  display: block;
+  height: 118px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.tcard__bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding-inline: 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.tcard__bar i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.7;
+}
+.tcard__page {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 14px 0;
+}
+.tcard__h {
+  display: block;
+  width: 56%;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--ink);
+}
+.tcard__l {
+  display: block;
+  width: 88%;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: 0.75;
+}
+.tcard__l--s {
+  width: 64%;
+}
+.tcard__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tcard__btn {
+  display: block;
+  width: 38%;
+  height: 18px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.tcard__box {
+  display: block;
+  flex: 1;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.tcard__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 10px;
+}
+.tcard__name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.tcard__mode {
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tcard__dots {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 16px;
+}
+.tcard__dots i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.tcard__dots i:nth-child(1) {
+  background: var(--bg);
+}
+.tcard__dots i:nth-child(2) {
+  background: var(--surface);
+}
+.tcard__dots i:nth-child(3) {
+  background: var(--ink);
+}
+.tcard__dots i:nth-child(4) {
+  background: var(--accent);
+}
+.tcard__state {
+  display: none;
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+}
+.pick--card[aria-checked="true"] .tcard__state {
+  display: block;
+}
+
+.theme-lab-foot .textlink {
+  font-size: inherit;
+}
+
+/* ---- Free ways to help (Support page) ----------------------------------------- */
+
+.help__title {
+  margin: 0 0 16px;
+  font-size: 1.12rem;
+  letter-spacing: -0.03em;
+}
+.methods-wrap + .methods-wrap {
+  padding-top: 0;
+}
+.methods-wrap:has(+ .methods-wrap) {
+  padding-bottom: 38px;
+}
+.method__sub {
+  margin: 18px 0 10px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.method__body > .actions + .rate {
+  margin-top: 14px;
+}
+
+.rate {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rate__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.rate .tile {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 13px;
+}
+.rate .tile .glyph {
+  width: 24px;
+  height: 24px;
+}
+.rate__text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.rate__text strong {
+  letter-spacing: -0.02em;
+}
+.rate__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: 0.86rem;
+}
+
+/* ---- Project video --------------------------------------------------------------- */
+
+.videos {
+  display: grid;
+  gap: 24px;
+}
+.videos--many {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+}
+.video {
+  margin: 0;
+}
+.video__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.video--vertical .video__frame {
+  aspect-ratio: 9 / 16;
+  max-width: 340px;
+}
+.video__play {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 64px;
+  cursor: pointer;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 18%, var(--surface)), var(--surface) 78%);
+}
+.video__play:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -4px;
+}
+.video__art {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+}
+.video__btn {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 32%, transparent);
+  transition: transform 0.2s;
+}
+.video__play:hover .video__btn {
+  transform: scale(1.07);
+}
+.video__icon {
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+  fill: currentColor;
+}
+/* The words sit on a solid bar, so their contrast is the theme's own. */
+.video__label {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 14px 22px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.video__label strong {
+  color: var(--ink);
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+}
+.video__label small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.video__player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video__cap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 700px) {
+  .tgrid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .tcard__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 12px 12px 8px;
+  }
+  .tcard__dots {
+    padding: 0 12px 12px;
+  }
+  .tgroup {
+    padding-top: 26px;
+  }
+  .video__play {
+    padding-bottom: 58px;
+  }
+  .video__art {
+    top: 14px;
+    left: 14px;
+  }
+  .video__art .tile {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+    border-radius: 16px;
+  }
+  .video__art .tile .glyph {
+    width: 28px;
+    height: 28px;
+  }
+  .video__btn {
+    width: 64px;
+    height: 64px;
+  }
+  .video__label {
+    padding: 12px 16px;
   }
 }

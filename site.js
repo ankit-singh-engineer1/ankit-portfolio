@@ -1,8 +1,8 @@
 /* ==========================================================================
    site.js
 
-   The second file you edit (the first is projects.js). It holds your name
-   and your pay options.
+   The second file you edit (the first is projects.js). It holds your name,
+   your contact details and your pay options.
 
    HOW PAYING WORKS
    Visitors pay on the provider's own page, or in their UPI app. This site
@@ -14,8 +14,11 @@
    payment-page links, a UPI ID, a sponsor page. Never paste an API key, a key
    secret, a webhook secret or a password.
 
-   Until you add a method to support.methods, the Support page, the "Support"
-   link in the menu and the "Support the work" sections stay hidden.
+   The "Support" link in the menu is always there. Until you add a method to
+   support.methods, the Support page lists free ways to help instead (rate an
+   extension, share the site, send feedback), and the "Support the work"
+   sections on the home page and on project pages stay hidden. Add a method
+   and the page shows it first, and those sections appear on their own.
 
    THREE KINDS OF PAY OPTION
      link   A button that opens a payment page hosted elsewhere: Razorpay
@@ -44,10 +47,19 @@
      id        Optional. The address of the card, as in /support/#razorpay.
 
    The first method is the main button in the "Support the work" sections.
+
+   CONTACT (both optional; set one to "" to hide its button)
+     email     Used by the "Email me" button on the Support page. The
+               "Let's connect" button in the page header has its own copy
+               in the HTML pages.
+     youtube   Your channel, linked from the page footer and the Support page.
+               Videos for each project are set in projects.js (see "video").
    ========================================================================== */
 
 window.SITE = {
   name: "Ankit Singh",
+  email: "ankit.singh.engineer1@gmail.com",
+  youtube: "https://www.youtube.com/channel/UCyok-F_IoYM9rpK2bXP9b2Q",
 
   support: {
     headline: "Support the work",

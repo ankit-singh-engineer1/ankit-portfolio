@@ -2,7 +2,7 @@
    app.js
    Shared by every page: helpers, the theme picker, the footer text, and the
    code that turns site.js into pay options. Each page then loads its own
-   script (home.js, project.js or support.js).
+   script (home.js, project.js, support.js or themes.js).
    Plain JavaScript, no dependencies, no build step.
    ========================================================================== */
 (() => {
@@ -235,6 +235,73 @@
     return link ? safeUrl(link.url) : null;
   }
 
+  /* The page where people report a problem with a project (optional). */
+  function issuesUrl(project) {
+    return absoluteHttps(project.issues);
+  }
+
+  /* ---------------------------------------------------------------- videos */
+
+  const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+
+  /* Pulls the 11-character id out of a YouTube link (watch, youtu.be, shorts,
+     live or embed) or out of a bare id. Only that id is ever used to build an
+     address, so nothing else from the link can reach the page. */
+  function youtubeId(input) {
+    const text = str(input, 300);
+    if (!text) return { id: null };
+    if (YT_ID.test(text)) return { id: text, short: false };
+    let url;
+    try {
+      url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    } catch (_) {
+      return { id: null };
+    }
+    const host = url.hostname.toLowerCase().replace(/^(www|m)\./, "");
+    const parts = url.pathname.split("/").filter(Boolean);
+    let id = "";
+    let short = false;
+    if (host === "youtu.be") {
+      id = parts[0] || "";
+    } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (parts[0] === "watch") {
+        id = url.searchParams.get("v") || "";
+      } else if (["embed", "shorts", "live", "v"].includes(parts[0])) {
+        id = parts[1] || "";
+        short = parts[0] === "shorts";
+      }
+    }
+    return YT_ID.test(id) ? { id, short } : { id: null };
+  }
+
+  /* The videos listed for a project: one link, one { url, title } object, or a
+     list of either. A link that is not a YouTube video is skipped, with a note
+     in the browser console. */
+  function videosOf(project) {
+    const raw = project.video !== undefined ? project.video : project.videos;
+    const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    const seen = new Set();
+    return list
+      .map((item, index) => {
+        const found = youtubeId(isObject(item) ? item.url || item.id : item);
+        if (!found.id) {
+          console.warn(`projects.js: "${project.name}" video[${index}] is not a YouTube link, so it was skipped.`);
+          return null;
+        }
+        if (seen.has(found.id)) return null;
+        seen.add(found.id);
+        return {
+          id: found.id,
+          title: (isObject(item) && str(item.title, 100)) || "",
+          vertical: isObject(item) && typeof item.vertical === "boolean" ? item.vertical : found.short,
+          watch: `https://www.youtube.com/${found.short ? "shorts/" : "watch?v="}${found.id}`,
+          embed: `https://www.youtube-nocookie.com/embed/${found.id}?autoplay=1&rel=0&playsinline=1`,
+        };
+      })
+      .filter(Boolean)
+      .slice(0, 6);
+  }
+
   function storeBadge(project, entry, primary) {
     const url = safeUrl(entry.url);
     if (!url) return null;
@@ -305,6 +372,27 @@
       tile.replaceChildren(glyph(project.glyph));
     });
     return tile;
+  }
+
+  /* A project as one linked row: tile, name, and where it is available. */
+  function projectRow(project) {
+    const where = whereLine(project);
+    return h(
+      "li",
+      null,
+      h(
+        "a",
+        { href: projectHref(project) },
+        projectTile(project),
+        h(
+          "span",
+          { class: "more__text" },
+          h("span", { class: "more__name", text: project.name }),
+          where && h("span", { class: "more__where" }, where)
+        ),
+        h("span", { class: "more__arrow", "aria-hidden": "true", text: "\u2192" })
+      )
+    );
   }
 
   /* ------------------------------------------------------------ pay options */
@@ -458,6 +546,31 @@
     );
   }
 
+  /* ------------------------------------------------------------- clipboard */
+
+  /* Modern browsers allow the clipboard on https pages. The fallback covers
+     older ones, and a blocked clipboard simply reports that it did not work. */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      const area = h("textarea", { class: "sr-only", readonly: true, "aria-hidden": "true", tabindex: "-1" });
+      area.value = text;
+      document.body.append(area);
+      area.select();
+      area.setSelectionRange(0, text.length);
+      let done = false;
+      try {
+        done = document.execCommand("copy");
+      } catch (_) {
+        done = false;
+      }
+      area.remove();
+      return done;
+    }
+  }
+
   /* ---------------------------------------------------------------- themes */
 
   const byId = new Map(THEMES.map((theme) => [theme.id, theme]));
@@ -494,6 +607,12 @@
       button.setAttribute("aria-checked", on ? "true" : "false");
       button.tabIndex = on ? 0 : -1;
     });
+    /* A group with no selected theme (the other half of the Themes page) still
+       needs one tab stop, or the keyboard could not reach it. */
+    document.querySelectorAll('[role="radiogroup"]').forEach((group) => {
+      const picks = [...group.querySelectorAll(".pick")];
+      if (picks.length && !picks.some((pick) => pick.tabIndex === 0)) picks[0].tabIndex = 0;
+    });
     if (theme) document.querySelectorAll("#theme-name, .js-theme-name").forEach((el) => (el.textContent = theme.name));
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
@@ -506,6 +625,16 @@
     const apply = () => {
       root.setAttribute("data-theme", id);
       remember(id);
+      /* A shared link such as ?theme=sakura must not override a later choice. */
+      try {
+        const url = new URL(location.href);
+        if (url.searchParams.has("theme")) {
+          url.searchParams.set("theme", id);
+          history.replaceState(history.state, "", url);
+        }
+      } catch (_) {
+        /* The address bar is only a convenience. */
+      }
       sync();
       liveRegion().textContent = `${theme.name} theme applied`;
     };
@@ -540,14 +669,42 @@
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   }
 
-  /* One radio group of themes. "wall" draws mini pages, "dots" draws small chips. */
-  function buildPicker(container, variant) {
+  /* One radio group of themes. "wall" draws mini pages, "card" draws larger
+     previews with the theme's name (the Themes page), and "dots" draws small
+     chips. `list` is the themes in this group, in the order the arrow keys walk. */
+  function buildPicker(container, variant, list = THEMES) {
     if (!container) return;
 
     container.replaceChildren(
-      ...THEMES.map((theme) => {
+      ...list.map((theme) => {
         const face =
-          variant === "wall"
+          variant === "card"
+            ? h(
+                "span",
+                { class: "tcard", "data-theme": theme.id },
+                h(
+                  "span",
+                  { class: "tcard__shot", "aria-hidden": "true" },
+                  h("span", { class: "tcard__bar" }, h("i"), h("i"), h("i")),
+                  h(
+                    "span",
+                    { class: "tcard__page" },
+                    h("span", { class: "tcard__h" }),
+                    h("span", { class: "tcard__l" }),
+                    h("span", { class: "tcard__l tcard__l--s" }),
+                    h("span", { class: "tcard__row" }, h("span", { class: "tcard__btn" }), h("span", { class: "tcard__box" }))
+                  )
+                ),
+                h(
+                  "span",
+                  { class: "tcard__meta" },
+                  h("span", { class: "tcard__name", text: theme.name }),
+                  h("span", { class: "tcard__mode", text: theme.mode === "dark" ? "Dark" : "Light" })
+                ),
+                h("span", { class: "tcard__dots", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")),
+                h("span", { class: "tcard__state", "aria-hidden": "true", text: "Active" })
+              )
+            : variant === "wall"
             ? h(
                 "span",
                 { class: "swatch", "data-theme": theme.id },
@@ -581,16 +738,16 @@
     /* Radio-group keyboard behavior: arrows move and select, Home and End jump. */
     container.addEventListener("keydown", (event) => {
       const moves = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      const from = THEMES.findIndex((t) => t.id === (document.activeElement.dataset || {}).id);
+      const from = list.findIndex((t) => t.id === (document.activeElement.dataset || {}).id);
       if (from < 0) return;
       let to = from;
-      if (event.key in moves) to = (from + moves[event.key] + THEMES.length) % THEMES.length;
+      if (event.key in moves) to = (from + moves[event.key] + list.length) % list.length;
       else if (event.key === "Home") to = 0;
-      else if (event.key === "End") to = THEMES.length - 1;
+      else if (event.key === "End") to = list.length - 1;
       else return;
       event.preventDefault();
-      const target = container.querySelector(`[data-id="${THEMES[to].id}"]`);
-      setTheme(THEMES[to].id, centerOf(target));
+      const target = container.querySelector(`[data-id="${list[to].id}"]`);
+      setTheme(list[to].id, centerOf(target));
       target.tabIndex = 0;
       target.focus();
     });
@@ -600,6 +757,16 @@
     if (!currentId()) {
       root.setAttribute("data-theme", prefersDark.matches ? DEFAULT_THEME.dark : DEFAULT_THEME.light);
     }
+    /* A link such as themes/?theme=sakura was applied before the first paint.
+       Keep it, so the next page the visitor opens looks the same. */
+    let asked = "";
+    try {
+      asked = new URLSearchParams(location.search).get("theme") || "";
+    } catch (_) {
+      asked = "";
+    }
+    if (asked && asked === currentId()) remember(asked);
+
     buildPicker($("#wall"), "wall");
     buildPicker($("#dots"), "dots");
     sync();
@@ -621,6 +788,18 @@
   function renderFooter() {
     const year = $("#year");
     if (year) year.textContent = String(new Date().getFullYear());
+
+    /* The channel from site.js, in the footer's row of links. */
+    const links = $("#foot-links");
+    const channel = absoluteHttps(SITE.youtube);
+    if (links && channel && !links.querySelector("[data-youtube]")) {
+      links.prepend(
+        h("a", { href: channel, target: "_blank", rel: "noopener noreferrer", "data-youtube": true, text: "YouTube \u2197" }),
+        " ",
+        h("span", { text: "\u00b7" }),
+        " "
+      );
+    }
 
     const box = $("#legal");
     if (!box) return;
@@ -666,10 +845,21 @@
     projectHref,
     factsOf,
     privacyUrl,
+    issuesUrl,
+    youtubeId,
+    videosOf,
+    copyText,
+    THEMES,
+    setTheme,
+    buildPicker,
+    sync,
+    currentTheme: currentId,
+    centerOf,
     storeBadge,
     externalLink,
     whereLine,
     projectTile,
+    projectRow,
     support,
     upiUri,
     supportBand,

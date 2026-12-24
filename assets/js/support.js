@@ -1,14 +1,16 @@
 /* ==========================================================================
    support.js
-   The Support page. It draws every pay option listed in site.js: payment
-   links, UPI with a QR code, and values to copy. Nothing here needs editing.
+   The Support page. It draws every pay option listed in site.js (payment
+   links, UPI with a QR code, values to copy), then a few free ways to help.
+   Until a pay option is added, the free ways are the whole page.
+   Nothing here needs editing.
    ========================================================================== */
 (() => {
   "use strict";
 
   const P = window.Portfolio;
   if (!P) return;
-  const { $, h, svg, money, BASE, OWNER } = P;
+  const { $, h, svg, money, BASE, OWNER, SITE, PROJECTS } = P;
 
   const view = $("#view");
   const cfg = P.support();
@@ -27,28 +29,7 @@
 
   /* -------------------------------------------------------------- copying */
 
-  /* Modern browsers allow the clipboard on https pages. The fallback covers
-     older ones, and a blocked clipboard simply reports that it did not work. */
-  async function copyText(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (_) {
-      const area = h("textarea", { class: "sr-only", readonly: true, "aria-hidden": "true", tabindex: "-1" });
-      area.value = text;
-      document.body.append(area);
-      area.select();
-      area.setSelectionRange(0, text.length);
-      let done = false;
-      try {
-        done = document.execCommand("copy");
-      } catch (_) {
-        done = false;
-      }
-      area.remove();
-      return done;
-    }
-  }
+  const copyText = P.copyText;
 
   function selectContents(element) {
     const range = document.createRange();
@@ -69,10 +50,13 @@
       if (done) {
         button.textContent = "Copied";
         say(`${noun} copied`);
-      } else {
+      } else if (shown) {
         button.textContent = "Select and copy";
         say(`Copying was blocked. The ${noun} is selected. Press Control and C to copy it.`);
-        if (shown) selectContents(shown);
+        selectContents(shown);
+      } else {
+        button.textContent = "Copy failed";
+        say("Copying was blocked by the browser.");
       }
       timer = setTimeout(() => {
         button.textContent = label;
@@ -242,40 +226,181 @@
     );
   }
 
-  function empty() {
-    /* A page with nothing on it should not turn up in search results. */
-    document.head.append(h("meta", { name: "robots", content: "noindex" }));
-    view.replaceChildren(
-      head("Support"),
-      h(
-        "div",
-        { class: "wrap" },
+  /* ------------------------------------------------------ free ways to help */
+
+  const REVIEWABLE = new Set(["chrome", "edge", "firefox", "play", "appstore"]);
+  const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+  function outLink(text, href, label) {
+    return h("a", {
+      class: "textlink",
+      href,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "aria-label": `${label} (opens in a new tab)`,
+      text: `${text} \u2197`,
+    });
+  }
+
+  /* One line per project, each with its own links. Projects with none are left out. */
+  function projectList(entries) {
+    const rows = entries.filter((entry) => entry.links.length > 0);
+    if (!rows.length) return null;
+    return h(
+      "ul",
+      { class: "rate" },
+      rows.map(({ project, links }) =>
         h(
-          "div",
-          { class: "empty" },
-          h("p", { text: "No pay options are set up yet." }),
-          h("p", { text: "To add one, open site.js in the repository and list it under support.methods. The comments in that file show each kind." })
+          "li",
+          { class: "rate__item" },
+          P.projectTile(project),
+          h("div", { class: "rate__text" }, h("strong", { text: project.name }), h("div", { class: "rate__links" }, links))
         )
-      ),
-      status
+      )
     );
+  }
+
+  function rateList() {
+    return projectList(
+      PROJECTS.filter((project) => (project.status || "live") !== "soon").map((project) => ({
+        project,
+        links: (project.stores || [])
+          .filter((entry) => REVIEWABLE.has(entry.store))
+          .map((entry) => {
+            const url = P.safeUrl(entry.url);
+            const name = entry.name || (P.STORES[entry.store] || {}).name;
+            return url && name ? outLink(name, url, `Rate ${project.name} on ${name}`) : null;
+          })
+          .filter(Boolean),
+      }))
+    );
+  }
+
+  function issueList() {
+    return projectList(
+      PROJECTS.map((project) => {
+        const url = P.issuesUrl(project);
+        return { project, links: url ? [outLink("Open an issue on GitHub", url, `Open an issue on GitHub for ${project.name}`)] : [] };
+      })
+    );
+  }
+
+  /* The address people share is the home page, whichever page they are on. */
+  function homeUrl() {
+    const url = new URL(BASE || "./", location.href);
+    url.search = "";
+    url.hash = "";
+    return url.href;
+  }
+
+  function shareActions() {
+    const url = homeUrl();
+    const copy = copyButton("Copy link", url, "Link", null);
+    copy.className = "button button-quiet";
+    const buttons = [];
+    if (typeof navigator.share === "function") {
+      const share = h("button", { type: "button", class: "button button-primary", text: "Share" });
+      share.addEventListener("click", async () => {
+        try {
+          await navigator.share({ title: OWNER, text: `Browser extensions and projects by ${OWNER}.`, url });
+        } catch (_) {
+          /* Closing the share sheet is not an error, and Copy link is right beside it. */
+        }
+      });
+      buttons.push(share);
+    } else {
+      copy.className = "button button-primary";
+    }
+    buttons.push(copy);
+    return h("div", { class: "actions" }, buttons);
+  }
+
+  function feedbackBody() {
+    const email = typeof SITE.email === "string" ? SITE.email.trim() : "";
+    const actions = EMAIL_RE.test(email)
+      ? h(
+          "div",
+          { class: "actions" },
+          h("a", {
+            class: "button button-primary",
+            href: `mailto:${email}?subject=${encodeURIComponent("Feedback")}`,
+            text: "Email me",
+          })
+        )
+      : null;
+    const issues = issueList();
+    if (!actions && !issues) return null;
+    return [actions, issues && h("p", { class: "method__sub", text: "Or report a problem where it can be tracked:" }), issues];
+  }
+
+  function helpRow(id, title, note, body) {
+    return h(
+      "li",
+      { class: "method", id },
+      h("div", null, h("h3", { class: "method__name", text: title })),
+      h("div", { class: "method__body" }, note && h("p", { class: "method__note", text: note }), body)
+    );
+  }
+
+  function helpRows() {
+    const rows = [];
+    const rate = rateList();
+    if (rate) rows.push(helpRow("help-rate", "Rate or review", "A short review on the store helps other people find the project.", rate));
+    rows.push(helpRow("help-share", "Share it", "Know someone who would use it? Send them the link.", shareActions()));
+    const feedback = feedbackBody();
+    if (feedback) rows.push(helpRow("help-feedback", "Send feedback", "Found a bug, or want something added? Tell me.", feedback));
+    const channel = P.absoluteHttps(SITE.youtube);
+    if (channel) {
+      rows.push(
+        helpRow(
+          "help-youtube",
+          "Watch and subscribe",
+          "Follow along on YouTube.",
+          h(
+            "div",
+            { class: "actions" },
+            h("a", {
+              class: "button button-quiet",
+              href: channel,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              "aria-label": "Open my YouTube channel (opens in a new tab)",
+              text: "Open my YouTube channel \u2197",
+            })
+          )
+        )
+      );
+    }
+    return rows;
   }
 
   function render() {
     document.title = `${cfg.headline} | ${OWNER}`;
-    if (!cfg.methods.length) {
-      empty();
-      return;
-    }
+    const paid = cfg.methods.length > 0;
+
+    const pay = paid
+      ? h(
+          "section",
+          { class: "wrap methods-wrap", "aria-label": "Ways to support" },
+          h("ul", { class: "methods" }, cfg.methods.map(methodRow)),
+          cfg.note && h("p", { class: "fine", text: cfg.note })
+        )
+      : null;
+
+    const free = h(
+      "section",
+      { class: "wrap methods-wrap", "aria-labelledby": "help-title" },
+      h("h2", { id: "help-title", class: paid ? "help__title" : "sr-only", text: paid ? "More ways to help" : "Ways to help" }),
+      h("ul", { class: "methods" }, helpRows())
+    );
+
     view.replaceChildren(
-      head(cfg.headline, cfg.intro),
-      h(
-        "section",
-        { class: "wrap methods-wrap", "aria-label": "Ways to support" },
-        h("ul", { class: "methods" }, cfg.methods.map(methodRow)),
-        cfg.note && h("p", { class: "fine", text: cfg.note })
-      ),
-      status
+      ...[
+        head(cfg.headline, paid ? cfg.intro : "Ratings, shares and feedback all help, and none of them cost anything."),
+        pay,
+        free,
+        status,
+      ].filter(Boolean)
     );
 
     /* The cards are drawn after load, so jump to a link such as support/#upi ourselves. */

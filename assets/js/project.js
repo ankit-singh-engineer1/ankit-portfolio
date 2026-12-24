@@ -9,7 +9,7 @@
 
   const P = window.Portfolio;
   if (!P) return;
-  const { $, h, str, slug, money, isObject, PROJECTS, BASE, OWNER } = P;
+  const { $, h, svg, str, slug, money, isObject, PROJECTS, BASE, OWNER } = P;
 
   const view = $("#view");
   const description = $('meta[name="description"]');
@@ -177,36 +177,84 @@
     );
   }
 
-  function otherWork(project) {
-    const others = PROJECTS.filter((entry) => entry !== project);
-    if (!others.length) return null;
-    return split(
-      "more",
-      "More work",
+  /* A video starts as a plain card. Nothing is requested from YouTube until the
+     visitor presses play, so the page carries no third-party code or tracking
+     until they choose it. The player then comes from youtube-nocookie.com. */
+  function videoCard(project, video, index, total) {
+    const title = video.title || (total > 1 ? `Video ${index + 1}` : "Watch the video");
+    const frame = h("div", { class: "video__frame" });
+    const play = h(
+      "button",
+      { type: "button", class: "video__play" },
+      h("span", { class: "video__art", "aria-hidden": "true" }, P.projectTile(project, true)),
       h(
-        "ul",
-        { class: "more" },
-        others.map((entry) => {
-          const where = P.whereLine(entry);
-          return h(
-            "li",
-            null,
-            h(
-              "a",
-              { href: P.projectHref(entry) },
-              P.projectTile(entry),
-              h(
-                "span",
-                { class: "more__text" },
-                h("span", { class: "more__name", text: entry.name }),
-                where && h("span", { class: "more__where" }, where)
-              ),
-              h("span", { class: "more__arrow", "aria-hidden": "true", text: "\u2192" })
-            )
-          );
+        "span",
+        { class: "video__btn", "aria-hidden": "true" },
+        svg("svg", { class: "video__icon", viewBox: "0 0 24 24", focusable: "false" }, svg("path", { d: "M8 5.5v13l11-6.5z" }))
+      ),
+      h(
+        "span",
+        { class: "video__label" },
+        h("span", { class: "sr-only", text: "Play video: " }),
+        h("strong", { text: title }),
+        h("small", { text: "YouTube video" })
+      )
+    );
+    play.addEventListener("click", () => {
+      const player = h("iframe", {
+        class: "video__player",
+        src: video.embed,
+        title,
+        allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+        allowfullscreen: true,
+        referrerpolicy: "strict-origin-when-cross-origin",
+      });
+      frame.replaceChildren(player);
+      /* The button is gone, so keep the keyboard where the video now is. */
+      player.focus();
+    });
+    frame.append(play);
+    return h(
+      "figure",
+      { class: "video" + (video.vertical ? " video--vertical" : "") },
+      frame,
+      h(
+        "figcaption",
+        { class: "video__cap" },
+        h("a", {
+          class: "textlink",
+          href: video.watch,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          "aria-label": `${title}: watch on YouTube (opens in a new tab)`,
+          text: "Watch on YouTube \u2197",
         })
       )
     );
+  }
+
+  function watchSection(project, videos) {
+    return h(
+      "section",
+      { class: "section wrap", "aria-labelledby": "pj-watch-title" },
+      h(
+        "div",
+        { class: "section__head" },
+        h("h2", { id: "pj-watch-title", text: "Watch" }),
+        h("p", { class: "section__meta", text: "Nothing loads from YouTube until you press play." })
+      ),
+      h(
+        "div",
+        { class: "videos" + (videos.length > 1 ? " videos--many" : "") },
+        videos.map((video, index) => videoCard(project, video, index, videos.length))
+      )
+    );
+  }
+
+  function otherWork(project) {
+    const others = PROJECTS.filter((entry) => entry !== project);
+    if (!others.length) return null;
+    return split("more", "More work", h("ul", { class: "more" }, others.map((entry) => P.projectRow(entry))));
   }
 
   /* ----------------------------------------------------------------- page */
@@ -259,6 +307,9 @@
     const what = points.length
       ? split("what", "What it does", h("ul", { class: "features" }, points.map((text) => h("li", { text }))))
       : null;
+
+    const videos = P.videosOf(project);
+    const watch = videos.length ? watchSection(project, videos) : null;
 
     const shots = (Array.isArray(project.screenshots) ? project.screenshots : [])
       .map((shot) => (typeof shot === "string" ? { src: shot } : shot))
@@ -331,7 +382,7 @@
     if (description) description.setAttribute("content", str(project.summary, 300) || fallbackDescription);
     structured = P.addJsonLd(structuredData(project, plans));
 
-    view.replaceChildren(...[head, what, gallery, pricing, reach, questions, band, otherWork(project)].filter(Boolean));
+    view.replaceChildren(...[head, what, watch, gallery, pricing, reach, questions, band, otherWork(project)].filter(Boolean));
   }
 
   function missing() {

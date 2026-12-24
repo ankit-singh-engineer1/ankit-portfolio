@@ -30,7 +30,18 @@
                store: chrome | edge | firefox | play | appstore | web | github
                The first entry becomes the main button.
      links     Optional extra links, for example { label: "Privacy policy", url }.
-               A good place for a "Watch the demo" link to your YouTube video.
+     video     Optional YouTube video, shown as a "Watch" section on the project's
+               own page. Paste the link in any form (youtube.com/watch, youtu.be,
+               a Short, or just the 11-character id):
+                 video: "https://youtu.be/XXXXXXXXXXX",
+               Give it a title, or list several, like this:
+                 video: [
+                   { url: "https://youtu.be/XXXXXXXXXXX", title: "60-second tour" },
+                   "https://www.youtube.com/shorts/YYYYYYYYYYY",
+                 ],
+               Nothing is requested from YouTube until a visitor presses play.
+     issues    Optional https:// link where people report a problem, for example
+               your GitHub issues page. It appears on the Support page.
      screenshots
                Optional images shown as a scrolling strip under the project.
                Each entry is a path such as "assets/img/shots/my-app-1.png", or
@@ -94,6 +105,7 @@ window.PROJECTS = [
         url: "https://github.com/ankit-singh-engineer1/Theme-Studio-for-GitHub/blob/main/PRIVACY.md",
       },
     ],
+    issues: "https://github.com/ankit-singh-engineer1/theme-studio-for-github/issues",
     legal:
       "Theme Studio for GitHub is an independent project. It is not affiliated with, endorsed by or sponsored by GitHub, Inc. or Microsoft. GitHub and the Octocat are trademarks of GitHub, Inc.",
   },
@@ -133,6 +145,7 @@ window.PROJECTS = [
         url: "https://github.com/ankit-singh-engineer1/Theme-Studio-for-Claude/blob/main/PRIVACY.md",
       },
     ],
+    issues: "https://github.com/ankit-singh-engineer1/theme-studio-for-claude/issues",
     legal:
       "Theme Studio for Claude is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude is a trademark of Anthropic.",
   },
@@ -168,6 +181,7 @@ window.PROJECTS = [
         url: "https://ankit-singh-engineer1.github.io/Task-Board-Scheduled-Reminders/privacy.html",
       },
     ],
+    issues: "https://github.com/ankit-singh-engineer1/Task-Board-Scheduled-Reminders/issues",
   },
 
   /* ------------------------------------------------------------------------
@@ -199,6 +213,10 @@ window.PROJECTS = [
     // screenshots: [
     //   { src: "assets/img/shots/my-new-app-1.png", alt: "The home screen" },
     // ],
+
+    // Optional: a YouTube video, and where people report problems.
+    // video: "https://youtu.be/XXXXXXXXXXX",
+    // issues: "https://github.com/YOUR-NAME/my-new-app/issues",
 
     // Optional: show prices on the project's page.
     // plans: [
