@@ -105,6 +105,7 @@ window.PROJECTS = [
         url: "https://github.com/ankit-singh-engineer1/Theme-Studio-for-GitHub/blob/main/PRIVACY.md",
       },
     ],
+    video: { url: "https://youtu.be/6vcxCU0L934", title: "Theme Studio for GitHub demo" },
     issues: "https://github.com/ankit-singh-engineer1/theme-studio-for-github/issues",
     legal:
       "Theme Studio for GitHub is an independent project. It is not affiliated with, endorsed by or sponsored by GitHub, Inc. or Microsoft. GitHub and the Octocat are trademarks of GitHub, Inc.",
@@ -145,6 +146,7 @@ window.PROJECTS = [
         url: "https://github.com/ankit-singh-engineer1/Theme-Studio-for-Claude/blob/main/PRIVACY.md",
       },
     ],
+    video: { url: "https://youtu.be/z3Ya1JeHP6g", title: "Theme Studio for Claude demo" },
     issues: "https://github.com/ankit-singh-engineer1/theme-studio-for-claude/issues",
     legal:
       "Theme Studio for Claude is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude is a trademark of Anthropic.",
@@ -181,6 +183,7 @@ window.PROJECTS = [
         url: "https://ankit-singh-engineer1.github.io/Task-Board-Scheduled-Reminders/privacy.html",
       },
     ],
+    video: { url: "https://youtu.be/2mnxLEGPnJs", title: "Task Board demo" },
     issues: "https://github.com/ankit-singh-engineer1/Task-Board-Scheduled-Reminders/issues",
   },
 
